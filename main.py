@@ -1,0 +1,15 @@
+
+from fastapi import FastAPI
+
+from control import router as control_router
+from telemetry import router as telemetry_router
+
+app = FastAPI(title="BuildABoat API")
+
+app.include_router(control_router)
+app.include_router(telemetry_router)
+
+
+@app.get("/")
+def root():
+    return {"message": "Boat server is running"}
