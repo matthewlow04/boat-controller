@@ -6,7 +6,7 @@ SPEED = 0.5  # PWM duty cycle, from 0.0 to 1.0
 
 
 @contextmanager
-def drive_hardware():
+def drive_motors():
     # DRV8833 channel A (OUT1/OUT2): left, CCW viewed from astern.
     # AIN1 = GPIO17 (physical pin 11), AIN2 = GPIO27 (physical pin 13).
     # DRV8833 channel B (OUT3/OUT4): right, CW viewed from astern.
@@ -14,14 +14,13 @@ def drive_hardware():
     with (
         Motor(forward=17, backward=27) as left,
         Motor(forward=22, backward=23) as right,
-        # Button between physical pin 18 (GPIO24) and pin 20 (GND).
-        Button(24, pull_up=True, bounce_time=0.03) as button,
     ):
-        yield left, right, button
+        yield left, right
 
 
 def main():
-    with drive_hardware() as (left, right, button):
+    # The standalone bench test still uses physical pin 18 (GPIO24).
+    with drive_motors() as (left, right), Button(24, pull_up=True, bounce_time=0.03) as button:
         print("Hold the button to run. Release to stop. Ctrl+C to quit.")
         try:
             button.wait_for_release()  # Require a fresh press after startup.
